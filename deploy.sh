@@ -28,9 +28,12 @@ deploy_backend() {
 deploy_frontend() {
   echo "==> Installing frontend packages"
   cd "$ROOT/$FRONTEND_DIR"
-  npm ci
+  # npm ci   (strict clean install — switch back if things get weird)
+  npm install
   echo "==> Building + publishing frontend (GitHub Pages)"
-  npx ng deploy --base-href="$BASE_HREF"
+  # npx ng deploy --base-href="$BASE_HREF"
+  # baseHref comes from angular.json; MSYS_NO_PATHCONV stops Git Bash rewriting "/..." paths
+  MSYS_NO_PATHCONV=1 npx ng deploy
   cd "$ROOT"
 }
 
