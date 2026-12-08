@@ -4,7 +4,8 @@
 
   <div class="cc-stage">
     <!-- The cover: two drawn layers, then the game's masthead, name, sticker and shine on top -->
-    <div class="cc-cover" #cover (mousemove)="onMove($event, cover)" (mouseleave)="resetShift()">
+    <!-- 12/7: [style.rotate] adds the holo card tilt; was: &lt;div class="cc-cover" #cover (mousemove)="onMove($event, cover)" (mouseleave)="resetShift()"&gt; -->
+    <div class="cc-cover" #cover [style.rotate]="coverTilt" (mousemove)="onMove($event, cover)" (mouseleave)="resetShift()">
       <!-- Layer 1: the background (setting). Placeholder sunburst until coverBackground is set. -->
       <div class="cc-bg" [style.translate]="bgShift">
         <img *ngIf="character.coverBackground && !bgFailed" [src]="character.coverBackground" alt="" (error)="bgFailed = true" />

@@ -87,11 +87,12 @@
     </div>
 
     <!-- Character comic cover (opens over everything; see components/character-cover) -->
+    <!-- 12/7: a character can name their own issue tag (issueLabel); was: [cityName]="coverCityName" -->
     <app-character-cover
       *ngIf="coverIndex !== null && hotspot.characters?.[coverIndex] as c"
       [character]="c"
       [locationName]="coverLocationName"
-      [cityName]="coverCityName"
+      [cityName]="c.issueLabel ?? coverCityName"
       [issue]="c.issue ?? coverIndex + 1"
       (closed)="closeCover()"
     ></app-character-cover>

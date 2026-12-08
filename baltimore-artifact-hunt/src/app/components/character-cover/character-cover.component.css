@@ -420,3 +420,23 @@
 @keyframes cc-logo-shadow {
   to { filter: drop-shadow(0.6cqw 0.6cqw 0 #1a1410) drop-shadow(0 0 1.5cqw rgba(0, 0, 0, 0.6)); }
 }
+
+/* 12/7: "Holo card" settings picked in the parallax tuner, for every cover.
+   The person fills the cover (almost touching the edges) and everything moves a little snappier.
+   The tilt itself is set in character-cover.component.ts (shift) as `rotate` on .cc-cover. */
+.cc-art img {
+  top: auto;
+  bottom: 0%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.01);
+  transform-origin: 50% 100%;
+}
+.cc-bg,
+.cc-flag,
+.cc-art {
+  transition: translate 0.12s ease-out; /* was 0.15s */
+}
+.cc-cover {
+  transition: rotate 0.12s ease-out;
+}

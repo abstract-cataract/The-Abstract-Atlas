@@ -66,6 +66,8 @@ export interface Character {
   coverFlag?: string;
   /** Issue number on the cover tag. Defaults to the character's place in the list (No. 1, No. 2...). */
   issue?: number;
+  /** 12/7: what the cover's issue tag says above the number, e.g. 'Uptown'. Defaults to the city name (e.g. 'Queen City'). */
+  issueLabel?: string;
   /** Listed with a "Coming soon" tag; their cover doesn't open yet (e.g. while their picture is being drawn). */
   comingSoon?: boolean;
 }

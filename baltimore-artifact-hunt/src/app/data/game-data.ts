@@ -328,13 +328,19 @@ export const HOTSPOTS: Hotspot[] = [
     characters: [
       {
         id: 'jesus-saves-guy',
-        comingSoon: true, // until his picture is drawn
-        // was: name: 'The "Jesus Saves!" Guy'
-        name: 'Coming soon', // 11/20 release
+        // was: comingSoon: true, // until his picture is drawn
+        // 12/7: his picture is drawn, so his cover opens like Jules's
+        name: 'The "Jesus Saves!" Guy', // 12/7: back from 'Coming soon'
+        // was: name: 'Coming soon', // 11/20 release
         // photo: 'images/characters/jesus-saves-guy.jpg', // <- uncomment once the picture is in public/images/characters/
         // was: 'PLACEHOLDER — a short story about who he is goes here.'
         story: 'Heard from afar, seen rarely',
         // fullStory: your full story (from the Google Doc) goes here; separate paragraphs with a blank line.
+        // 12/7: his cover, Uptown No. 1, on the same Charlotte background as Jules
+        coverBackground: 'images/characters/jules-redrun-bg.webp',
+        coverArt: 'images/characters/jesus-saves-guy.webp',
+        issueLabel: 'Uptown',
+        issue: 1,
       },
     ],
     unlockRequires: [],

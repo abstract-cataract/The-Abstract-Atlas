@@ -45,6 +45,8 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
   bgShift = '0px 0px';
   artShift = '0px 0px';
   flagShift = '0px 0px';
+  /** 12/7: holo card tilt for the whole cover (CSS rotate on .cc-cover). 'none' = flat. */
+  coverTilt = 'none';
   /** 11/21: true once the cover's pictures are loaded and decoded; the landing animation waits for it. */
   ready = false;
 
@@ -122,13 +124,23 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
     this.bgShift = '0px 0px';
     this.artShift = '0px 0px';
     this.flagShift = '0px 0px';
+    this.coverTilt = 'none'; // 12/7: holo card tilt back to flat
   }
 
   /** x, y from -0.5 to 0.5. The person moves the opposite way from the background, and further. */
   private shift(x: number, y: number) {
-    this.bgShift = `${(x * -6).toFixed(1)}px ${(y * -6).toFixed(1)}px`;
-    this.artShift = `${(x * 14).toFixed(1)}px ${(y * 10).toFixed(1)}px`;
+    // 12/7: "Holo card" settings picked in the parallax tuner, for every cover.
+    // was: this.bgShift = `${(x * -6).toFixed(1)}px ${(y * -6).toFixed(1)}px`;
+    // was: this.artShift = `${(x * 14).toFixed(1)}px ${(y * 10).toFixed(1)}px`;
+    this.bgShift = `${(x * -10).toFixed(1)}px ${(y * -10).toFixed(1)}px`;
+    this.artShift = `${(x * 18).toFixed(1)}px ${(y * 12).toFixed(1)}px`;
     this.flagShift = `${(x * 6).toFixed(1)}px ${(y * 4).toFixed(1)}px`; // in between the two
+    // 12/7: tilt the whole cover like a holo card: rotateY(x * 16deg) and rotateX(y * -16deg).
+    // Done with the CSS `rotate` property (one axis + angle) so it doesn't fight the landing animation's `transform`.
+    const ry = x * 16;
+    const rx = y * -16;
+    const angle = Math.hypot(rx, ry);
+    this.coverTilt = angle < 0.01 ? 'none' : `${(rx / angle).toFixed(3)} ${(ry / angle).toFixed(3)} 0 ${angle.toFixed(2)}deg`;
   }
 
   @HostListener('document:keydown.escape')
