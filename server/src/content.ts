@@ -102,7 +102,8 @@ export const LOCATIONS: Location[] = [
     tagline: "Charlotte's skyline, the Queen City's core",
     hotspotIds: ['uptown-beacon'],
     guestAccessible: true,
-    comingSoon: true, // 11/20 release: locked for now
+    // was: comingSoon: true, // 11/20 release: locked for now
+    // 12/7: Uptown open, so the Jesus Saves Guy can be met
   },
   {
     id: 'university',
