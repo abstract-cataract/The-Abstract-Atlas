@@ -1,6 +1,7 @@
 <!-- 11/21: the landing starts once the pictures are loaded ("play" waits for ready), so it doesn't stutter on phones. was: class="cc-overlay play" -->
+<!-- 12/9: "? close() : null" so clicks on links inside still work. The old "&& close()" returned false, which cancelled them. -->
 <!-- 12/9: [class.cc-linked] lets a longer link-mode story scroll from the top -->
-<div class="cc-overlay" [class.play]="ready" [class.waiting]="!ready" [class.cc-linked]="linkMode" [ngClass]="entrance" (click)="$event.target === $event.currentTarget && close()">
+<div class="cc-overlay" [class.play]="ready" [class.waiting]="!ready" [class.cc-linked]="linkMode" [ngClass]="entrance" (click)="$event.target === $event.currentTarget ? close() : null">
   <button type="button" class="cc-close" aria-label="Close" (click)="close()">&times;</button>
 
   <div class="cc-stage">

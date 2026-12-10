@@ -1,4 +1,6 @@
-<div id="modal-overlay" [class.active]="active" (click)="$event.target === $event.currentTarget && close()">
+<!-- 12/9: "? close() : null" so clicks on links inside still work. The old "&& close()" returned false, which cancelled them. -->
+<!-- was: (click)="$event.target === $event.currentTarget && close()" -->
+<div id="modal-overlay" [class.active]="active" (click)="$event.target === $event.currentTarget ? close() : null">
   <div id="guide-modal">
     <button id="modal-close" aria-label="Close" (click)="close()">&times;</button>
 
