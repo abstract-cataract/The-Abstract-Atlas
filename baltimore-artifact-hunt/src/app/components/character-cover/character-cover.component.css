@@ -651,3 +651,9 @@
   from { transform: rotateY(1080deg) rotate(-2deg); }
   to { transform: rotateY(0deg) rotate(-2deg); }
 }
+
+/* 12/10: phones get the white glare back, once the cover has landed (it was off on phones, above).
+   It starts the moment .landed is set, so no extra wait. */
+@media (max-width: 720px), (hover: none) and (max-height: 720px) {
+  .landed .cc-shine { display: block; animation-delay: 0s; }
+}
