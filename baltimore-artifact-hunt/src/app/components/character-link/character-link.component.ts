@@ -7,7 +7,7 @@ import { CharacterLinkService, LinkedCharacter } from '../../services/character-
  * 12/9: Where people buy a cover (your Gumroad product link). While it's null, the "Be in the Atlas" tile stays hidden.
  * e.g. 'https://yourname.gumroad.com/l/atlas-cover'
  */
-export const BUY_COVER_URL: string | null = null;
+export const BUY_COVER_URL: string | null = 'https://iveyroofin.gumroad.com/l/jointheatlas'; // 12/9 your Gumroad product; was: null
 
 /**
  * 12/9: shows a character's comic cover when the game is opened from a character link (?person=jules-redrun).
