@@ -618,3 +618,23 @@
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+
+/* 12/10: lighter coin flip on phones. While the cover spins, it's drawn as one plain flat card:
+   no halftone dots, no drop shadow, and the background / flag / person aren't split into separate moving layers.
+   They all come back the moment it lands (.landed), when the tilt starts. */
+.play.coin:not(.landed) .cc-cover { box-shadow: none; }
+.play.coin:not(.landed) .cc-dots { opacity: 0; }
+.play.coin:not(.landed) .cc-bg,
+.play.coin:not(.landed) .cc-flag,
+.play.coin:not(.landed) .cc-art {
+  transform: none;
+  will-change: auto;
+  backface-visibility: visible;
+}
+.landed .cc-dots { transition: opacity 0.3s ease-out; }
+/* the shine sweep (a costly blend) waits until the cover has landed. was: calc(var(--cc-coin-time) * 0.9) */
+.play.coin .cc-shine { animation-delay: var(--cc-coin-time); }
+/* phones: the story card slides up as the cover lands, not while it's still spinning. was: * 0.75 */
+@media (max-width: 720px) {
+  .play.coin .cc-story { animation-delay: calc(var(--cc-coin-time) * 0.92); }
+}
