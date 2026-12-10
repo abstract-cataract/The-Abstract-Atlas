@@ -37,6 +37,29 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
   @Input() entrance: CoverEntrance = COVER_ENTRANCE;
   @Output() closed = new EventEmitter<void>();
 
+  // 12/9: character links (QR codes on printed covers). All optional: a cover opened from a People list doesn't set them.
+  /** Opened from a printed cover's QR code: shows the "You scanned a cover" badge. */
+  @Input() scanned = false;
+  /** Opened from a link: shows neighbors, others in the city and the Explore / Play buttons under the story. */
+  @Input() linkMode = false;
+  /** City name for the "Also in ..." heading, e.g. "Queen City". */
+  @Input() cityLabel = '';
+  /** Other people in the same place. */
+  @Input() neighbors: { character: Character; placeName: string }[] = [];
+  /** People in the city's other places. */
+  @Input() alsoInCity: { character: Character; placeName: string }[] = [];
+  /** Link to the page where people buy a cover (Gumroad). The "Be in the Atlas" tile only shows once this is set. */
+  @Input() buyLink: string | null = null;
+  /** A neighbor or someone else in the city was tapped: their id. */
+  @Output() pick = new EventEmitter<string>();
+  @Output() explore = new EventEmitter<void>();
+  @Output() playAtlas = new EventEmitter<void>();
+
+  /** Picture for a person's small round tile: their photo, else their cover art. */
+  tileImage(c: Character): string | undefined {
+    return c.photo ?? c.coverArt;
+  }
+
   readonly logoSrc = COVER_LOGO_SRC;
   logoFailed = false;
   bgFailed = false;

@@ -45,6 +45,7 @@ import { LeaderboardOnlineComponent } from '../leaderboard-online/leaderboard-on
 import { ProgressBarComponent } from '../progress-bar/progress-bar.component';
 import { QueenNightSceneComponent } from '../queen-night-scene/queen-night-scene.component';
 import { ChallengeLinkService } from '../../services/challenge-link.service';
+import { CharacterLinkService } from '../../services/character-link.service'; // 12/9
 
 @Component({
   selector: 'app-location-scene',
@@ -92,6 +93,7 @@ export class LocationSceneComponent implements OnInit, AfterViewInit, OnDestroy 
     public api: GameApiService,
     private authUi: AuthUiService,
     private challengeLinks: ChallengeLinkService, // 11/20
+    private characterLinks: CharacterLinkService, // 12/9
   ) {}
 
   ngOnInit() {
@@ -148,6 +150,7 @@ export class LocationSceneComponent implements OnInit, AfterViewInit, OnDestroy 
 
   ngAfterViewInit() {
     this.openAcceptedChallenge(); // 11/20
+    this.openExploredFromLink(); // 12/9
     if (!this.sceneEl) return;
     this.startParallax();
   }
@@ -327,6 +330,20 @@ export class LocationSceneComponent implements OnInit, AfterViewInit, OnDestroy 
       this.activeHotspot = hotspot;
       this.modalActive = true;
     }
+  }
+
+  /** 12/9: arrived here from "Explore <place>" on a character link's cover: open that place's field guide. */
+  private openExploredFromLink() {
+    const id = this.characterLinks.takeExploreHotspot();
+    if (!id) return;
+    const hotspot = this.hotspots.find((h) => h.id === id);
+    if (!hotspot) return;
+    const open = () => setTimeout(() => {
+      this.activeView = 'guide';
+      this.openHotspot(hotspot); // still respects locks: a locked place offers sign-up instead
+    }, 700);
+    if (this.api.enabled) void this.api.whenReady().then(open);
+    else open();
   }
 
   /** 11/20: arrived here by accepting a friend's challenge link: open that location's trivia right away. */

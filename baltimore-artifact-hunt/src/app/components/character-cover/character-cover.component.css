@@ -440,3 +440,93 @@
 .cc-cover {
   transition: rotate 0.12s ease-out;
 }
+
+
+/* ---- 12/9: character links (QR codes): badge, neighbors, others in the city, Explore / Play ---- */
+.cc-scanned {
+  align-self: flex-start;
+  display: inline-block;
+  margin-bottom: 10px;
+  background: #e8473c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.cc-more { margin-top: 22px; }
+.cc-more-title {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #8a4f12;
+}
+.cc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border: 2px solid #1a1410;
+  background: #fff;
+  color: #1a1410;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  min-height: 44px;
+}
+.cc-tile:hover, .cc-row:hover { background: #fff6dc; }
+.cc-tile-join { border-style: dashed; justify-content: center; background: transparent; }
+.cc-tile-plus { font-size: 28px; font-weight: bold; line-height: 1; }
+.cc-tile-img {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid #1a1410;
+  background: #e8d9b5;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.cc-tile-empty { display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.cc-tile-name { font-size: 13px; font-weight: bold; text-align: center; }
+.cc-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 8px;
+  border: 2px solid #1a1410;
+  background: #fff;
+  color: #1a1410;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #1a1410;
+}
+.cc-row-text { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.cc-row-text strong { font-size: 16px; }
+.cc-next { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.cc-explore, .cc-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+.cc-explore { background: #c97a1c; color: #fff; border: 3px solid #7a5a34; }
+.cc-play { background: transparent; color: #1a1410; border: 2px solid #1a1410; }
+.cc-play small { font-size: 12px; font-weight: normal; margin-top: 2px; }
+/* 12/9: the link-mode story is longer: start at the top and scroll, instead of centering (which cuts off the top) */
+.cc-overlay.cc-linked { align-items: flex-start; }
+.cc-linked .cc-stage { align-items: start; margin: auto 0; }

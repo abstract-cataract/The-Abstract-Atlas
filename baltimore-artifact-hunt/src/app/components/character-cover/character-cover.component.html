@@ -1,5 +1,6 @@
 <!-- 11/21: the landing starts once the pictures are loaded ("play" waits for ready), so it doesn't stutter on phones. was: class="cc-overlay play" -->
-<div class="cc-overlay" [class.play]="ready" [class.waiting]="!ready" [ngClass]="entrance" (click)="$event.target === $event.currentTarget && close()">
+<!-- 12/9: [class.cc-linked] lets a longer link-mode story scroll from the top -->
+<div class="cc-overlay" [class.play]="ready" [class.waiting]="!ready" [class.cc-linked]="linkMode" [ngClass]="entrance" (click)="$event.target === $event.currentTarget && close()">
   <button type="button" class="cc-close" aria-label="Close" (click)="close()">&times;</button>
 
   <div class="cc-stage">
@@ -41,7 +42,10 @@
 
     <!-- The story, beside the cover (below it on phones) -->
     <article class="cc-story">
-      <button type="button" class="cc-back" (click)="close()">&lsaquo; Back to {{ locationName }}</button>
+      <!-- 12/9: only when opened from a printed cover's QR code (?from=qr) -->
+      <span class="cc-scanned" *ngIf="scanned">You scanned a cover</span>
+      <!-- 12/9: from a character link, "Back to <place>" goes to that place on the map (there's no People list behind it). was: (click)="close()" -->
+      <button type="button" class="cc-back" (click)="linkMode ? explore.emit() : close()">&lsaquo; Back to {{ locationName }}</button>
       <span class="cc-kicker">PEOPLE OF {{ locationName | uppercase }}</span>
       <h2>{{ character.name }}</h2>
       <p class="cc-bio" *ngIf="character.bio">{{ character.bio }}</p>
@@ -49,6 +53,42 @@
       <p class="cc-tagline" *ngIf="character.story">&ldquo;{{ character.story }}&rdquo;</p>
       <p *ngFor="let p of paragraphs">{{ p }}</p>
       <p class="cc-where" *ngIf="character.spotted">{{ character.spotted }}</p>
+
+      <!-- 12/9: opened from a character link: neighbors, others in the city, and where to go next -->
+      <ng-container *ngIf="linkMode">
+        <section class="cc-more" *ngIf="neighbors.length || buyLink">
+          <h3 class="cc-more-title">Neighbors in {{ locationName }}</h3>
+          <div class="cc-grid">
+            <button type="button" class="cc-tile" *ngFor="let n of neighbors" (click)="pick.emit(n.character.id)">
+              <img *ngIf="tileImage(n.character) as src; else noTileImg" class="cc-tile-img" [src]="src" alt="" loading="lazy" />
+              <ng-template #noTileImg><span class="cc-tile-img cc-tile-empty" aria-hidden="true">👤</span></ng-template>
+              <span class="cc-tile-name">{{ n.character.name }}</span>
+            </button>
+            <a class="cc-tile cc-tile-join" *ngIf="buyLink" [href]="buyLink" target="_blank" rel="noopener">
+              <span class="cc-tile-plus" aria-hidden="true">+</span>
+              <span class="cc-tile-name">Be in the Atlas</span>
+            </a>
+          </div>
+        </section>
+        <section class="cc-more" *ngIf="alsoInCity.length">
+          <h3 class="cc-more-title">Also in {{ cityLabel }}</h3>
+          <button type="button" class="cc-row" *ngFor="let a of alsoInCity" (click)="pick.emit(a.character.id)">
+            <img *ngIf="tileImage(a.character) as src; else noRowImg" class="cc-tile-img" [src]="src" alt="" loading="lazy" />
+            <ng-template #noRowImg><span class="cc-tile-img cc-tile-empty" aria-hidden="true">👤</span></ng-template>
+            <span class="cc-row-text">
+              <strong>{{ a.character.name }}</strong>
+              <span>{{ a.placeName }} · &ldquo;{{ a.character.story }}&rdquo;</span>
+            </span>
+          </button>
+        </section>
+        <div class="cc-next">
+          <button type="button" class="cc-explore" (click)="explore.emit()">Explore {{ locationName }}</button>
+          <button type="button" class="cc-play" (click)="playAtlas.emit()">
+            Play the Abstract Atlas
+            <small>Opens the home map: Queen City and Charm City</small>
+          </button>
+        </div>
+      </ng-container>
     </article>
   </div>
 </div>

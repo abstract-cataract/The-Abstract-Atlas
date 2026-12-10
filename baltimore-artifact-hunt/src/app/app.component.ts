@@ -5,15 +5,19 @@ import { AuthModalComponent } from './components/auth-modal/auth-modal.component
 import { ChallengeBannerComponent } from './components/challenge-banner/challenge-banner.component';
 import { CharacterCoverComponent, COVER_LOGO_SRC } from './components/character-cover/character-cover.component'; // 12/7
 import { HOTSPOTS } from './data/game-data'; // 12/7
+import { CharacterLinkComponent } from './components/character-link/character-link.component'; // 12/9
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, AccountBarComponent, AuthModalComponent, ChallengeBannerComponent], // 11/20: + ChallengeBannerComponent
+  // 12/9: + CharacterLinkComponent (covers opened from QR-code links)
+  // was: imports: [RouterOutlet, AccountBarComponent, AuthModalComponent, ChallengeBannerComponent], // 11/20: + ChallengeBannerComponent
+  imports: [RouterOutlet, AccountBarComponent, AuthModalComponent, ChallengeBannerComponent, CharacterLinkComponent],
   template: `<router-outlet></router-outlet>
     <app-account-bar></app-account-bar>
     <app-auth-modal></app-auth-modal>
-    <app-challenge-banner></app-challenge-banner>`,
+    <app-challenge-banner></app-challenge-banner>
+    <app-character-link></app-character-link>`, // 12/9: + app-character-link
 })
 // was: export class AppComponent {}
 export class AppComponent {
