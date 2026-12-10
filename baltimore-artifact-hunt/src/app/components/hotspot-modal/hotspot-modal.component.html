@@ -94,8 +94,15 @@
       [locationName]="coverLocationName"
       [cityName]="c.issueLabel ?? coverCityName"
       [issue]="c.issue ?? coverIndex + 1"
+      [cityLabel]="coverCityName"
+      [neighbors]="coverNeighbors"
+      [alsoInCity]="coverAlsoInCity"
+      [buyLink]="buyLink"
+      [shareLink]="coverShareLink(c.id)"
+      (pick)="pickPerson($event)"
       (closed)="closeCover()"
     ></app-character-cover>
+    <!-- 12/9: + cityLabel, neighbors, alsoInCity, buyLink, shareLink, (pick): the same sections as a character link -->
 
     <!-- Challenge view -->
     <div id="challenge-view" *ngIf="view === 'challenge'">

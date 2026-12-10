@@ -54,8 +54,9 @@
       <p *ngFor="let p of paragraphs">{{ p }}</p>
       <p class="cc-where" *ngIf="character.spotted">{{ character.spotted }}</p>
 
-      <!-- 12/9: opened from a character link: neighbors, others in the city, and where to go next -->
-      <ng-container *ngIf="linkMode">
+      <!-- 12/9: neighbors and others in the city (from a link, or from a People list in the game) -->
+      <!-- was: <ng-container *ngIf="linkMode"> around everything below; now only Explore / Play need a link -->
+      <ng-container>
         <section class="cc-more" *ngIf="neighbors.length || buyLink">
           <h3 class="cc-more-title">Neighbors in {{ locationName }}</h3>
           <div class="cc-grid">
@@ -81,7 +82,9 @@
             </span>
           </button>
         </section>
-        <div class="cc-next">
+        <!-- 12/9: copies this character's link (no QR badge), e.g. to text a friend -->
+        <button type="button" class="cc-share" *ngIf="shareLink" (click)="copyShareLink()">{{ shareCopied ? 'Link copied!' : 'Share ' + character.name }}</button>
+        <div class="cc-next" *ngIf="linkMode">
           <button type="button" class="cc-explore" (click)="explore.emit()">Explore {{ locationName }}</button>
           <button type="button" class="cc-play" (click)="playAtlas.emit()">
             Play the Abstract Atlas

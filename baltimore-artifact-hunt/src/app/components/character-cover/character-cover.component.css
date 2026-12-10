@@ -530,3 +530,16 @@
 /* 12/9: the link-mode story is longer: start at the top and scroll, instead of centering (which cuts off the top) */
 .cc-overlay.cc-linked { align-items: flex-start; }
 .cc-linked .cc-stage { align-items: start; margin: auto 0; }
+.cc-share {
+  align-self: flex-start;
+  margin-top: 16px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid #1a1410;
+  border-radius: 999px;
+  background: #ffd23f;
+  color: #1a1410;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}

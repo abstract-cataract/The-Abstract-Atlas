@@ -55,6 +55,25 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
   @Output() explore = new EventEmitter<void>();
   @Output() playAtlas = new EventEmitter<void>();
 
+  /** 12/9: this character's link, for the Share button (and for making QR codes: add &from=qr). Hidden while null. */
+  @Input() shareLink: string | null = null;
+  shareCopied = false;
+
+  async copyShareLink() {
+    if (!this.shareLink) return;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: this.character.name + ' — Abstract Atlas', url: this.shareLink });
+        return;
+      }
+      await navigator.clipboard.writeText(this.shareLink);
+      this.shareCopied = true;
+      setTimeout(() => (this.shareCopied = false), 2000);
+    } catch {
+      // they closed the share sheet, or the clipboard isn't allowed: nothing to do
+    }
+  }
+
   /** Picture for a person's small round tile: their photo, else their cover art. */
   tileImage(c: Character): string | undefined {
     return c.photo ?? c.coverArt;

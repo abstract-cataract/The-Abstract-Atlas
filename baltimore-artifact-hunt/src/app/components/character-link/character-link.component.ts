@@ -33,6 +33,7 @@ export const BUY_COVER_URL: string | null = null;
         [neighbors]="links.neighbors(o)"
         [alsoInCity]="links.alsoInCity(o)"
         [buyLink]="buyLink"
+        [shareLink]="shareLinkFor(o.character.id)"
         (pick)="links.openById($event)"
         (explore)="links.explore()"
         (playAtlas)="links.playAtlas()"
@@ -47,6 +48,9 @@ export class CharacterLinkComponent {
   get shown(): LinkedCharacter[] {
     const o = this.links.open();
     return o ? [o] : [];
+  }
+  shareLinkFor(id: string): string {
+    return CharacterLinkService.linkFor(id, false);
   }
   byId(_: number, o: LinkedCharacter) {
     return o.character.id;

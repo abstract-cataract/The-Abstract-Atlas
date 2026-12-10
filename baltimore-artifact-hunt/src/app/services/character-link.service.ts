@@ -65,6 +65,24 @@ export class CharacterLinkService {
       .filter((h) => h.characters?.length);
   }
 
+  /** 12/9: the same details for a character opened in the game (from a People list), so its cover can show the same sections. */
+  describe(hotspot: Hotspot, character: Character): LinkedCharacter {
+    const index = (hotspot.characters ?? []).findIndex((c) => c.id === character.id);
+    const location = this.gameData.getLocation(hotspot.locationId);
+    const cityId = location?.cityId ?? '';
+    const cityName = this.gameData.getCity(cityId)?.name ?? '';
+    return {
+      character,
+      hotspot,
+      placeName: location?.name ?? hotspot.name,
+      cityName,
+      cityId,
+      issueLabel: character.issueLabel ?? cityName,
+      issue: character.issue ?? index + 1,
+      scanned: false,
+    };
+  }
+
   openById(id: string, scanned = false) {
     for (const hotspot of this.hotspotsWithPeople()) {
       const index = hotspot.characters!.findIndex((c) => c.id === id);

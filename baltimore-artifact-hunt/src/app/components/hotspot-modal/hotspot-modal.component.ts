@@ -8,6 +8,8 @@ import { ProgressService } from '../../services/progress.service';
 import { TriviaChallengeComponent } from '../trivia-challenge/trivia-challenge.component';
 import { TriviaOnlineComponent } from '../trivia-online/trivia-online.component';
 import { ChallengeLinkService } from '../../services/challenge-link.service';
+import { CharacterLinkCard, CharacterLinkService } from '../../services/character-link.service'; // 12/9
+import { BUY_COVER_URL } from '../character-link/character-link.component'; // 12/9
 
 export type ModalView = 'guide' | 'story' | 'challenge' | 'characters';
 
@@ -34,7 +36,37 @@ export class HotspotModalComponent {
     public api: GameApiService,
     private gameData: GameDataService,
     private challengeLinks: ChallengeLinkService, // 11/20
+    private characterLinks: CharacterLinkService, // 12/9
   ) {}
+
+  // 12/9: the open cover shows the same Neighbors / Also in ... sections as a character link, plus a Share button.
+  readonly buyLink = BUY_COVER_URL;
+  private coverDetails() {
+    const c = this.coverIndex !== null ? this.hotspot.characters?.[this.coverIndex] : undefined;
+    return c ? this.characterLinks.describe(this.hotspot, c) : null;
+  }
+  get coverNeighbors(): CharacterLinkCard[] {
+    const d = this.coverDetails();
+    return d ? this.characterLinks.neighbors(d) : [];
+  }
+  get coverAlsoInCity(): CharacterLinkCard[] {
+    const d = this.coverDetails();
+    return d ? this.characterLinks.alsoInCity(d) : [];
+  }
+  coverShareLink(id: string): string {
+    return CharacterLinkService.linkFor(id, false);
+  }
+  /** Tapped a neighbor (same place: swap the cover) or someone in another place (open their cover over everything). */
+  pickPerson(id: string) {
+    const i = (this.hotspot.characters ?? []).findIndex((c) => c.id === id);
+    if (i >= 0) {
+      this.coverIndex = null;
+      setTimeout(() => this.openCover(i)); // a fresh cover, so the coin flip plays again
+      return;
+    }
+    this.coverIndex = null;
+    this.characterLinks.openById(id);
+  }
   // was: constructor(public progress: ProgressService, public api: GameApiService, private gameData: GameDataService) {}
 
   /** 11/20: the friend's challenge this player accepted for this location, if any. */
