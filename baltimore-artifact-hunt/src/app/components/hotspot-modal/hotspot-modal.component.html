@@ -102,7 +102,9 @@
         <div class="character-text">
           <h3>{{ c.name }}</h3>
           <p>&ldquo;{{ c.story }}&rdquo;</p>
-          <span class="citizen-tag">{{ hotspot.name }} No. {{ citizenIssue(i) }}</span>
+          <!-- 12/10: Visitors (from a city not in the Atlas yet) get their own tag. was: <span class="citizen-tag">{{ hotspot.name }} No. {{ citizenIssue(i) }}</span> -->
+          <span class="citizen-tag" *ngIf="!c.visitingFrom">{{ hotspot.name }} No. {{ citizenIssue(i) }}</span>
+          <span class="citizen-tag visitor-tag" *ngIf="c.visitingFrom">Visiting {{ hotspot.name }} &middot; from {{ c.visitingFrom }}</span>
           <span class="click-me">Click me!</span><!-- 12/9 -->
         </div>
       </article>

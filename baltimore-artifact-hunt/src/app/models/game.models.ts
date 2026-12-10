@@ -75,6 +75,12 @@ export interface Character {
   issueLabel?: string;
   /** Listed with a "Coming soon" tag; their cover doesn't open yet (e.g. while their picture is being drawn). */
   comingSoon?: boolean;
+  /**
+   * 12/10: a Visitor: a Citizen from a city that isn't in the Atlas yet, e.g. 'Chicago'.
+   * Put them in the `citizens` of the place they picked to visit; they show as "Visiting <place> · from Chicago".
+   * When their city gets built, move them to its citizens and remove this line.
+   */
+  visitingFrom?: string;
 }
 
 export type ChallengeType = 'trivia' | 'mini-game';

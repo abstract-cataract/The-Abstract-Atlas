@@ -50,6 +50,8 @@
       <!-- 12/9: from a character link, "Back to <place>" goes to that place on the map (there's no People list behind it). was: (click)="close()" -->
       <button type="button" class="cc-back" (click)="linkMode ? explore.emit() : close()">&lsaquo; Back to {{ locationName }}</button>
       <span class="cc-kicker">PEOPLE OF {{ locationName | uppercase }}</span>
+      <!-- 12/10: a Visitor, from a city that isn't in the Atlas yet -->
+      <span class="cc-visitor" *ngIf="character.visitingFrom">Visitor &middot; from {{ character.visitingFrom }}</span>
       <h2>{{ character.name }}</h2>
       <p class="cc-bio" *ngIf="character.bio">{{ character.bio }}</p>
       <!-- 11/19: the short title line, in quotes, above the full story -->
@@ -72,7 +74,8 @@
               <img *ngIf="tileImage(n.character) as src; else noTileImg" class="cc-tile-img" [src]="src" alt="" loading="lazy" />
               <ng-template #noTileImg><span class="cc-tile-img cc-tile-empty" aria-hidden="true">👤</span></ng-template>
               <span class="cc-tile-name">{{ n.character.name }}</span>
-              <span class="cc-tile-tag" *ngIf="n.citizen">Citizen</span>
+              <!-- 12/10: + Visitor. was: <span class="cc-tile-tag" *ngIf="n.citizen">Citizen</span> -->
+              <span class="cc-tile-tag" *ngIf="n.citizen">{{ n.character.visitingFrom ? 'Visitor' : 'Citizen' }}</span>
             </button>
             <a class="cc-tile cc-tile-join" *ngIf="buyLink" [href]="buyLink" target="_blank" rel="noopener">
               <span class="cc-tile-plus" aria-hidden="true">+</span>
