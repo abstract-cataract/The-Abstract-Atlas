@@ -643,3 +643,11 @@
 @media (max-width: 720px), (hover: none) and (max-height: 720px) {
   .cc-shine { display: none; }
 }
+
+/* 12/10: the coin flip is now just a spin: three turns at full size, no growing, no wobble, no fade.
+   It ends at the cover's usual slight lean (-2deg). The old keyframes (cc-coin, above) are kept. */
+.play.coin .cc-cover { animation-name: cc-coin-spin; }
+@keyframes cc-coin-spin {
+  from { transform: rotateY(1080deg) rotate(-2deg); }
+  to { transform: rotateY(0deg) rotate(-2deg); }
+}
