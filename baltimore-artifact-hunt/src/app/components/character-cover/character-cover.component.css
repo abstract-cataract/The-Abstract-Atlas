@@ -638,3 +638,8 @@
 @media (max-width: 720px) {
   .play.coin .cc-story { animation-delay: calc(var(--cc-coin-time) * 0.92); }
 }
+
+/* 12/10: phones skip the shine sweep (a costly blending effect right as the cover lands) */
+@media (max-width: 720px), (hover: none) and (max-height: 720px) {
+  .cc-shine { display: none; }
+}

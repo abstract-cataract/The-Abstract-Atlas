@@ -9,21 +9,22 @@
     <!-- The cover: two drawn layers, then the game's masthead, name, sticker and shine on top -->
     <!-- 12/7: [style.rotate] adds the holo card tilt; was: &lt;div class="cc-cover" #cover (mousemove)="onMove($event, cover)" (mouseleave)="resetShift()"&gt; -->
     <div class="cc-cover" #cover [style.rotate]="coverTilt" (mousemove)="onMove($event, cover)" (mouseleave)="resetShift()">
+      <!-- 12/10: pic(...) loads the smaller phone copy on phones; was [src]="character.coverBackground" / coverFlag / coverArt -->
       <!-- Layer 1: the background (setting). Placeholder sunburst until coverBackground is set. -->
       <div class="cc-bg" #bgLayer [style.translate]="bgShift"><!-- 12/9: #bgLayer for the smooth tilt -->
-        <img *ngIf="character.coverBackground && !bgFailed" [src]="character.coverBackground" alt="" (error)="bgFailed = true" />
+        <img *ngIf="character.coverBackground && !bgFailed" [src]="pic(character.coverBackground)" alt="" (error)="bgFailed = true" />
         <div class="cc-rays" *ngIf="!character.coverBackground || bgFailed"></div>
         <div class="cc-dots"></div>
       </div>
 
       <!-- Layer 1.5 (11/18, optional): a flag or prop on its own layer, between the background and the person. -->
       <div class="cc-flag" #flagLayer *ngIf="character.coverFlag && !flagFailed" [style.translate]="flagShift"><!-- 12/9: #flagLayer -->
-        <img [src]="character.coverFlag" alt="" (error)="flagFailed = true" />
+        <img [src]="pic(character.coverFlag)" alt="" (error)="flagFailed = true" />
       </div>
 
       <!-- Layer 2: the person, cut out. Placeholder until coverArt is set. -->
       <div class="cc-art" #artLayer [style.translate]="artShift"><!-- 12/9: #artLayer -->
-        <img *ngIf="character.coverArt && !artFailed" [src]="character.coverArt" [alt]="character.name" (error)="artFailed = true" />
+        <img *ngIf="character.coverArt && !artFailed" [src]="pic(character.coverArt)" [alt]="character.name" (error)="artFailed = true" />
         <div class="cc-art-placeholder" *ngIf="!character.coverArt || artFailed">
           <strong>Person art</strong>
           <small>PNG, cut out on transparency</small>

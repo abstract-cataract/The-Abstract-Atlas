@@ -12,3 +12,8 @@ html, body {
 body {
   background: #1b3a5c;
 }
+
+/* 12/10: while a character cover is open, the game behind it isn't drawn (it's covered anyway),
+   so the phone can put all its effort into the cover's flip. Covers live outside app-root. */
+body.cc-cover-open > app-root { visibility: hidden; }
+body.cc-cover-open { background: #0c101a; }

@@ -13,6 +13,17 @@ export const COVER_ENTRANCE: CoverEntrance = 'coin'; // 11/19: coin flip; was 's
  * Put the file in public/images/ and set this to its path, e.g. 'images/abstract-atlas-logo.png'.
  * While it's null, the cover shows a text placeholder.
  */
+/**
+ * 12/10: smaller copies of cover pictures for phones (800px wide instead of 1000px; a phone cover is about 320px wide).
+ * Phones load the copy listed here; computers and anything not listed use the normal picture.
+ * When you add a character, you can add their 800px copies here too (optional).
+ */
+export const PHONE_PICTURES: Record<string, string> = {
+  'images/characters/jules-redrun-bg.webp': 'images/characters/jules-redrun-bg-800.webp',
+  'images/characters/jules-redrun.webp': 'images/characters/jules-redrun-800.webp',
+  'images/characters/jesus-saves-guy-1000.webp': 'images/characters/jesus-saves-guy-800.webp',
+};
+
 // 12/10: smaller webp copy (400px wide; it shows at about 115px). was: 'images/abstract-atlas-logo.png'
 export const COVER_LOGO_SRC: string | null = 'images/abstract-atlas-logo.webp'; // 11/18 your logo; was: null
 
@@ -217,9 +228,15 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
     private zone: NgZone, // 12/9
   ) {}
 
+  /** 12/10: how many covers are open (one can open from another for a moment). */
+  private static openCount = 0;
+
   ngOnInit() {
     // The field guide box is transformed, which would trap a full-screen overlay inside it, so the cover moves to <body>.
     this.doc.body.appendChild(this.host.nativeElement);
+    // 12/10: hide the game behind the cover while it's open (see styles.css), so the phone only draws the cover.
+    CharacterCoverComponent.openCount++;
+    this.doc.body.classList.add('cc-cover-open');
     // Comic lettering (Bangers). Loaded the first time a cover opens; the build can't inline it from index.html offline.
     // 12/10: now loaded when the site opens (warmFont); this just makes sure. Old inline version kept:
     // if (!this.doc.getElementById('cc-bangers-font')) { const link = ...; link.href = 'https://fonts.googleapis.com/css2?family=Bangers&display=swap'; ... }
@@ -240,7 +257,7 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
     );
     // 12/10: reuse the pictures warmed up when the site opened (instant if they're done). was:
     // const decode = (src: string) => new Promise<void>((resolve) => { const img = new Image(); img.src = src; img.decode ? ... });
-    const decode = (src: string) => CharacterCoverComponent.warmImage(src);
+    const decode = (src: string) => CharacterCoverComponent.warmImage(CharacterCoverComponent.pic(src)!); // 12/10: + pic()
     await Promise.race([Promise.all([...srcs.map(decode), CharacterCoverComponent.warmFont(this.doc)]), new Promise((r) => setTimeout(r, 1200))]);
     this.ready = true;
     // 12/9: hold the cover still until it has landed (coin flip 3s, the others about 1s), then start the tilt.
@@ -255,8 +272,18 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
   static preload(c: Character) {
     // 12/10: now fully downloads AND decodes them ahead of time (see warmImage). was: if (src) new Image().src = src;
     for (const src of [c.coverBackground, c.coverFlag, c.coverArt, c.thumb]) { // 12/10: + thumb
-      if (src) void CharacterCoverComponent.warmImage(src);
+      if (src) void CharacterCoverComponent.warmImage(CharacterCoverComponent.pic(src)!); // 12/10: phone copy on phones
     }
+  }
+
+  /** 12/10: the picture to load on this screen: the phone copy on phones (if there is one), else the normal one. */
+  static pic(src: string | undefined): string | undefined {
+    if (!src || typeof window === 'undefined') return src;
+    const phone = window.matchMedia?.('(max-width: 720px), (hover: none) and (max-height: 720px)').matches;
+    return (phone && PHONE_PICTURES[src]) || src;
+  }
+  pic(src: string | undefined) {
+    return CharacterCoverComponent.pic(src);
   }
 
   // ---- 12/10: get everything ready long before anyone taps a cover ----
@@ -295,7 +322,7 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
     for (const c of characters) {
       // one character at a time, so the phone never decodes a pile of big pictures at once
       for (const src of [c.thumb, c.coverBackground, c.coverFlag, c.coverArt]) {
-        if (src) await CharacterCoverComponent.warmImage(src);
+        if (src) await CharacterCoverComponent.warmImage(CharacterCoverComponent.pic(src)!); // 12/10: phone copy on phones
       }
     }
   }
@@ -305,6 +332,9 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
     cancelAnimationFrame(this.rafId); // 12/9
     if (this.landingTimer) clearTimeout(this.landingTimer); // 12/9
     this.host.nativeElement.remove();
+    // 12/10: show the game again once no cover is open
+    CharacterCoverComponent.openCount = Math.max(0, CharacterCoverComponent.openCount - 1);
+    if (!CharacterCoverComponent.openCount) this.doc.body.classList.remove('cc-cover-open');
   }
 
   /** The full story, split into paragraphs on blank lines. (11/19: the short story now shows above it, in quotes.) */
