@@ -564,3 +564,15 @@
   text-transform: uppercase;
   color: #b3261e;
 }
+
+/* 12/9: the tilt is eased frame by frame in code now, so CSS transitions on it would only add lag and judder */
+.cc-bg,
+.cc-flag,
+.cc-art {
+  transition: none;
+  will-change: translate;
+}
+.cc-cover {
+  transition: none;
+}
+.play .cc-cover { will-change: transform, rotate; }

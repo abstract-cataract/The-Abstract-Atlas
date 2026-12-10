@@ -174,7 +174,9 @@ export class LocationSceneComponent implements OnInit, AfterViewInit, OnDestroy 
       // Find layers anywhere in the scene (the Queen City night scene's layers sit inside their own component).
       selector: '.layer',
     });
-    this.parallaxInstance.friction(0.12, 0.12);
+    // 12/9: smoother on phones (the gyro is noisy, so follow it more gently); mouse stays as before.
+    // was: this.parallaxInstance.friction(0.12, 0.12);
+    this.parallaxInstance.friction(this.isTouch ? 0.06 : 0.12, this.isTouch ? 0.06 : 0.12);
     this.parallaxInstance.scalar(9.0, 6.0);
     if (this.parallaxPaused) this.parallaxInstance.disable?.(); // rebuilt while a modal is open: stay paused
   }

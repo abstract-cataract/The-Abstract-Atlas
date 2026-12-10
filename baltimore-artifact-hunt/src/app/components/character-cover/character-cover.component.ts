@@ -1,5 +1,7 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+// 12/9: + NgZone, ViewChild (smooth tilt runs outside Angular and moves the layers directly)
+// was: import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Character } from '../../models/game.models';
 
 /** How the cover lands. Change COVER_ENTRANCE to try the others. */
@@ -105,16 +107,107 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
   ready = false;
 
   private tiltBase: { beta: number; gamma: number } | null = null;
+  // was (12/7): every gyro reading moved the cover right away, through Angular, which jittered on iPhone:
+  // private readonly onTilt = (e: DeviceOrientationEvent) => {
+  //   if (e.beta == null || e.gamma == null) return;
+  //   if (!this.tiltBase) this.tiltBase = { beta: e.beta, gamma: e.gamma };
+  //   const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+  //   this.shift(clamp((e.gamma - this.tiltBase.gamma) / 25) / 2, clamp((e.beta - this.tiltBase.beta) / 25) / 2);
+  // };
+
+  // ---- 12/9: smooth, calibrated tilt ----
+  // Gyro readings (and mouse moves) only set a TARGET. A frame loop eases the cover toward it and moves the
+  // layers directly, outside Angular, so there's no stepping, no jitter from tiny hand shakes, and no app-wide redraws.
+  /** Degrees of phone tilt for a full swing (bigger = calmer). */
+  private static readonly TILT_RANGE = 25;
+  /** Small wobbles under this many degrees are ignored (hand tremor). */
+  private static readonly DEAD_ZONE = 1.5;
+  /** How quickly the cover follows (0-1 per frame at 60 fps). Lower = smoother. */
+  private static readonly FOLLOW = 0.12;
+  /** How quickly "straight ahead" slowly re-centers to the way you're holding the phone. */
+  private static readonly RECENTER = 0.004;
+  private target = { x: 0, y: 0 };
+  private current = { x: 0, y: 0 };
+  private applied = { x: NaN, y: NaN };
+  private lastRaw: { beta: number; gamma: number } | null = null;
+  /** The tilt starts once the landing animation is over (and re-centers then). */
+  private tiltLive = false;
+  private rafId = 0;
+  private lastFrame = 0;
+  private landingTimer: ReturnType<typeof setTimeout> | null = null;
+  @ViewChild('cover') private coverRef?: ElementRef<HTMLElement>;
+  @ViewChild('bgLayer') private bgRef?: ElementRef<HTMLElement>;
+  @ViewChild('flagLayer') private flagRef?: ElementRef<HTMLElement>;
+  @ViewChild('artLayer') private artRef?: ElementRef<HTMLElement>;
+
   private readonly onTilt = (e: DeviceOrientationEvent) => {
-    if (e.beta == null || e.gamma == null) return;
+    if (!this.tiltLive || e.beta == null || e.gamma == null) return;
+    // Skip glitchy readings: near upright, iOS can jump gamma by ~180° in one step.
+    if (this.lastRaw && (Math.abs(e.gamma - this.lastRaw.gamma) > 45 || Math.abs(e.beta - this.lastRaw.beta) > 45)) {
+      this.lastRaw = { beta: e.beta, gamma: e.gamma };
+      return;
+    }
+    this.lastRaw = { beta: e.beta, gamma: e.gamma };
     if (!this.tiltBase) this.tiltBase = { beta: e.beta, gamma: e.gamma };
+    // Slowly re-center, so a new way of holding the phone becomes the middle.
+    this.tiltBase.beta += (e.beta - this.tiltBase.beta) * CharacterCoverComponent.RECENTER;
+    this.tiltBase.gamma += (e.gamma - this.tiltBase.gamma) * CharacterCoverComponent.RECENTER;
+    let dx = e.gamma - this.tiltBase.gamma;
+    let dy = e.beta - this.tiltBase.beta;
+    // Sideways phone: swap the axes so left/right still means left/right on screen.
+    const angle = (screen.orientation?.angle ?? (window as any).orientation ?? 0) as number;
+    if (angle === 90) [dx, dy] = [dy, -dx];
+    else if (angle === -90 || angle === 270) [dx, dy] = [-dy, dx];
+    else if (angle === 180) [dx, dy] = [-dx, -dy];
+    const R = CharacterCoverComponent.TILT_RANGE;
+    const D = CharacterCoverComponent.DEAD_ZONE;
+    const soften = (v: number) => (Math.abs(v) < D ? 0 : v - Math.sign(v) * D);
     const clamp = (v: number) => Math.max(-1, Math.min(1, v));
-    this.shift(clamp((e.gamma - this.tiltBase.gamma) / 25) / 2, clamp((e.beta - this.tiltBase.beta) / 25) / 2);
+    this.target = { x: clamp(soften(dx) / R) / 2, y: clamp(soften(dy) / R) / 2 };
   };
+
+  /** Starts the tilt after the landing animation, re-centered on how the phone is held right then. */
+  private startTilt() {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    this.tiltBase = null;
+    this.lastRaw = null;
+    this.tiltLive = true;
+    this.zone.runOutsideAngular(() => {
+      const frame = (now: number) => {
+        const dt = this.lastFrame ? Math.min(64, now - this.lastFrame) : 16;
+        this.lastFrame = now;
+        const k = 1 - Math.pow(1 - CharacterCoverComponent.FOLLOW, dt / 16.7); // same feel at 60 or 120 fps
+        this.current.x += (this.target.x - this.current.x) * k;
+        this.current.y += (this.target.y - this.current.y) * k;
+        this.applyTilt(this.current.x, this.current.y);
+        this.rafId = requestAnimationFrame(frame);
+      };
+      this.rafId = requestAnimationFrame(frame);
+    });
+  }
+
+  /** Moves the layers and tilts the cover. Skips tiny changes so nothing shimmers when the phone is still. */
+  private applyTilt(x: number, y: number) {
+    if (Math.abs(x - this.applied.x) < 0.0015 && Math.abs(y - this.applied.y) < 0.0015) return;
+    this.applied = { x, y };
+    const set = (ref: ElementRef<HTMLElement> | undefined, value: string) => {
+      if (ref) ref.nativeElement.style.translate = value;
+    };
+    // Same "Holo card" amounts as shift() below.
+    set(this.bgRef, `${(x * -10).toFixed(2)}px ${(y * -10).toFixed(2)}px`);
+    set(this.artRef, `${(x * 18).toFixed(2)}px ${(y * 12).toFixed(2)}px`);
+    set(this.flagRef, `${(x * 6).toFixed(2)}px ${(y * 4).toFixed(2)}px`);
+    const rx = y * -16;
+    const ry = x * 16;
+    const a = Math.hypot(rx, ry);
+    if (this.coverRef) this.coverRef.nativeElement.style.rotate = a < 0.02 ? 'none' : `${(rx / a).toFixed(3)} ${(ry / a).toFixed(3)} 0 ${a.toFixed(2)}deg`;
+  }
 
   constructor(
     private host: ElementRef<HTMLElement>,
     @Inject(DOCUMENT) private doc: Document,
+    private zone: NgZone, // 12/9
   ) {}
 
   ngOnInit() {
@@ -128,7 +221,9 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
       link.href = 'https://fonts.googleapis.com/css2?family=Bangers&display=swap';
       this.doc.head.appendChild(link);
     }
-    window.addEventListener('deviceorientation', this.onTilt);
+    // 12/9: listen outside Angular, so gyro readings (60+ a second) don't redraw the whole app.
+    // was: window.addEventListener('deviceorientation', this.onTilt);
+    this.zone.runOutsideAngular(() => window.addEventListener('deviceorientation', this.onTilt));
     void this.loadPictures();
   }
 
@@ -148,6 +243,8 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
       });
     await Promise.race([Promise.all(srcs.map(decode)), new Promise((r) => setTimeout(r, 1200))]);
     this.ready = true;
+    // 12/9: hold the cover still until it has landed (coin flip 3s, the others about 1s), then start the tilt.
+    this.landingTimer = setTimeout(() => this.startTilt(), this.entrance === 'coin' ? 3100 : 1100);
   }
 
   /** 11/21: warm the browser cache with a character's cover pictures (called when the People list opens). */
@@ -159,6 +256,8 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     window.removeEventListener('deviceorientation', this.onTilt);
+    cancelAnimationFrame(this.rafId); // 12/9
+    if (this.landingTimer) clearTimeout(this.landingTimer); // 12/9
     this.host.nativeElement.remove();
   }
 
@@ -170,11 +269,14 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
   }
 
   onMove(e: MouseEvent, cover: HTMLElement) {
+    // 12/9: set the target; the frame loop eases toward it. was: this.shift((e.clientX - r.left) / r.width - 0.5, ...)
+    if (!this.tiltLive) return;
     const r = cover.getBoundingClientRect();
-    this.shift((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5);
+    this.target = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 };
   }
 
   resetShift() {
+    this.target = { x: 0, y: 0 }; // 12/9: ease back to flat (the frame loop does the moving)
     this.bgShift = '0px 0px';
     this.artShift = '0px 0px';
     this.flagShift = '0px 0px';
