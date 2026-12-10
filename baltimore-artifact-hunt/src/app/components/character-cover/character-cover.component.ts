@@ -13,7 +13,8 @@ export const COVER_ENTRANCE: CoverEntrance = 'coin'; // 11/19: coin flip; was 's
  * Put the file in public/images/ and set this to its path, e.g. 'images/abstract-atlas-logo.png'.
  * While it's null, the cover shows a text placeholder.
  */
-export const COVER_LOGO_SRC: string | null = 'images/abstract-atlas-logo.png'; // 11/18 your logo; was: null
+// 12/10: smaller webp copy (400px wide; it shows at about 115px). was: 'images/abstract-atlas-logo.png'
+export const COVER_LOGO_SRC: string | null = 'images/abstract-atlas-logo.webp'; // 11/18 your logo; was: null
 
 /**
  * A character's page, shown as a comic cover (11/11).

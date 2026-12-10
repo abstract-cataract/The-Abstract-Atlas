@@ -339,7 +339,8 @@ export const HOTSPOTS: Hotspot[] = [
         // fullStory: your full story (from the Google Doc) goes here; separate paragraphs with a blank line.
         // 12/7: his cover, Uptown No. 1, on the same Charlotte background as Jules
         coverBackground: 'images/characters/jules-redrun-bg.webp',
-        coverArt: 'images/characters/jesus-saves-guy.webp',
+        // 12/10: 1000px wide copy (was 1354px), plenty for the cover on any screen. was: 'images/characters/jesus-saves-guy.webp'
+        coverArt: 'images/characters/jesus-saves-guy-1000.webp',
         thumb: 'images/characters/jesus-saves-guy-thumb.webp', // 12/10: small face for round tiles
         issueLabel: 'Uptown',
         issue: 1,
