@@ -83,6 +83,7 @@
         <div class="character-text">
           <h3>{{ c.name }} <span class="soon-tag" *ngIf="c.comingSoon && c.name !== 'Coming soon'">Coming soon</span></h3>
           <p>&ldquo;{{ c.story }}&rdquo;</p><!-- 11/19: title line in quotes; was: <p>{{ c.story }}</p> -->
+          <span class="click-me" *ngIf="!c.comingSoon">Click me!</span><!-- 12/9 -->
         </div>
       </article>
 
@@ -99,6 +100,7 @@
           <h3>{{ c.name }}</h3>
           <p>&ldquo;{{ c.story }}&rdquo;</p>
           <span class="citizen-tag">{{ hotspot.name }} No. {{ citizenIssue(i) }}</span>
+          <span class="click-me">Click me!</span><!-- 12/9 -->
         </div>
       </article>
       <a class="become-character" *ngIf="buyLink" [href]="buyLink" target="_blank" rel="noopener">Want to be in the Atlas? Become a character &rarr;</a>
