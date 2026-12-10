@@ -59,7 +59,8 @@
 
       <!-- 12/9: neighbors and others in the city (from a link, or from a People list in the game) -->
       <!-- was: <ng-container *ngIf="linkMode"> around everything below; now only Explore / Play need a link -->
-      <ng-container>
+      <!-- 12/10: *ngIf="extrasReady": shows these once the cover has landed (smoother flip on phones). was: <ng-container> -->
+      <ng-container *ngIf="extrasReady">
         <section class="cc-more" *ngIf="neighbors.length || buyLink">
           <h3 class="cc-more-title">Neighbors in {{ locationName }}</h3>
           <div class="cc-grid">

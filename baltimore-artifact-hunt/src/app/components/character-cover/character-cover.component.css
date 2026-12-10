@@ -607,3 +607,14 @@
   .cc-story { padding: 18px 22px; gap: 10px; }
   .cc-story h2 { font-size: 30px; }
 }
+
+/* 12/10: the sections under the story fade in once the cover has landed */
+.cc-more,
+.cc-share,
+.cc-next {
+  animation: cc-extras-in 0.35s ease-out both;
+}
+@keyframes cc-extras-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}

@@ -49,6 +49,11 @@ export interface Character {
   name: string;
   /** Image path under public/ (e.g. 'images/characters/jesus-saves-guy.jpg'). Omit until the photo is uploaded. */
   photo?: string;
+  /**
+   * 12/10: small round face picture (about 192x192 webp) for the People list and the Neighbors / Also in tiles.
+   * Much lighter than the full cover art, so phones don't have to shrink a 2000px picture while the cover flips.
+   */
+  thumb?: string;
   /** Short story about who they are. */
   story: string;
   /** Comic cover page (11/11), all optional: */

@@ -80,7 +80,7 @@
       <p class="no-characters" *ngIf="!hotspot.characters?.length">The people of {{ hotspot.name }} are coming soon.</p>
       <article class="character" *ngFor="let c of hotspot.characters; let i = index" [class.character-soon]="c.comingSoon" [attr.tabindex]="c.comingSoon ? null : 0" [attr.role]="c.comingSoon ? null : 'button'" [attr.aria-label]="c.comingSoon ? c.name + ', coming soon' : 'Open ' + c.name" (click)="openCover(i)" (keydown.enter)="openCover(i)">
         <!-- 12/9: no photo yet? use their cover art. was: <img *ngIf="c.photo; else noPhoto" class="character-photo" [src]="c.photo" ...> -->
-        <img *ngIf="c.photo ?? c.coverArt as src; else noPhoto" class="character-photo citizen-photo" [src]="src" [alt]="'Picture of ' + c.name" loading="lazy" />
+        <img *ngIf="c.thumb ?? c.photo ?? c.coverArt as src; else noPhoto" class="character-photo citizen-photo" [src]="src" [alt]="'Picture of ' + c.name" loading="lazy" />
         <ng-template #noPhoto><div class="character-photo character-photo-empty" aria-hidden="true">👤</div></ng-template>
         <div class="character-text">
           <h3>{{ c.name }} <span class="soon-tag" *ngIf="c.comingSoon && c.name !== 'Coming soon'">Coming soon</span></h3>
@@ -89,6 +89,7 @@
         </div>
       </article>
 
+      <!-- 12/10: round pictures use c.thumb first (small file); was: c.photo ?? c.coverArt -->
       <!-- 12/9: Citizens of this place (people who bought a cover), then a way to become one -->
       <div class="citizens-head">
         <h3>Citizens of {{ hotspot.name }}</h3>
@@ -96,7 +97,7 @@
       </div>
       <p class="no-characters" *ngIf="!hotspot.citizens?.length">No Citizens here yet. Be the first!</p>
       <article class="character citizen" *ngFor="let c of hotspot.citizens; let i = index; trackBy: byPersonId" tabindex="0" role="button" [attr.aria-label]="'Open ' + c.name" (click)="openCitizenCover(i)" (keydown.enter)="openCitizenCover(i)">
-        <img *ngIf="c.photo ?? c.coverArt as src; else noCitizenPhoto" class="character-photo citizen-photo" [src]="src" [alt]="'Picture of ' + c.name" loading="lazy" />
+        <img *ngIf="c.thumb ?? c.photo ?? c.coverArt as src; else noCitizenPhoto" class="character-photo citizen-photo" [src]="src" [alt]="'Picture of ' + c.name" loading="lazy" />
         <ng-template #noCitizenPhoto><div class="character-photo character-photo-empty" aria-hidden="true">👤</div></ng-template>
         <div class="character-text">
           <h3>{{ c.name }}</h3>

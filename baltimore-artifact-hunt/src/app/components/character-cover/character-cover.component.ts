@@ -90,8 +90,12 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
 
   /** Picture for a person's small round tile: their photo, else their cover art. */
   tileImage(c: Character): string | undefined {
-    return c.photo ?? c.coverArt;
+    return c.thumb ?? c.photo ?? c.coverArt; // 12/10: + thumb first (small file). was: return c.photo ?? c.coverArt;
   }
+
+  /** 12/10: the sections under the story (neighbors, others, Share, Explore / Play) appear once the cover has landed,
+   *  so the phone isn't loading and laying them out in the middle of the flip. */
+  extrasReady = false;
 
   readonly logoSrc = COVER_LOGO_SRC;
   logoFailed = false;
@@ -244,12 +248,16 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
     await Promise.race([Promise.all(srcs.map(decode)), new Promise((r) => setTimeout(r, 1200))]);
     this.ready = true;
     // 12/9: hold the cover still until it has landed (coin flip 3s, the others about 1s), then start the tilt.
-    this.landingTimer = setTimeout(() => this.startTilt(), this.entrance === 'coin' ? 3100 : 1100);
+    this.landingTimer = setTimeout(() => {
+      this.extrasReady = true; // 12/10
+      this.startTilt();
+    }, this.entrance === 'coin' ? 3100 : 1100);
+    // was: this.landingTimer = setTimeout(() => this.startTilt(), this.entrance === 'coin' ? 3100 : 1100);
   }
 
   /** 11/21: warm the browser cache with a character's cover pictures (called when the People list opens). */
   static preload(c: Character) {
-    for (const src of [c.coverBackground, c.coverFlag, c.coverArt]) {
+    for (const src of [c.coverBackground, c.coverFlag, c.coverArt, c.thumb]) { // 12/10: + thumb
       if (src) new Image().src = src;
     }
   }

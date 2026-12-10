@@ -340,6 +340,7 @@ export const HOTSPOTS: Hotspot[] = [
         // 12/7: his cover, Uptown No. 1, on the same Charlotte background as Jules
         coverBackground: 'images/characters/jules-redrun-bg.webp',
         coverArt: 'images/characters/jesus-saves-guy.webp',
+        thumb: 'images/characters/jesus-saves-guy-thumb.webp', // 12/10: small face for round tiles
         issueLabel: 'Uptown',
         issue: 1,
       },
@@ -466,6 +467,7 @@ And he's always dressed for the occasion. Though, he could stand to switch up th
         coverBackground: 'images/characters/jules-redrun-bg.webp',
         coverFlag: 'images/characters/jules-redrun-flag.webp',
         coverArt: 'images/characters/jules-redrun.webp',
+        thumb: 'images/characters/jules-redrun-thumb.webp', // 12/10: small face for round tiles
       },
     ],
     unlockRequires: [],
