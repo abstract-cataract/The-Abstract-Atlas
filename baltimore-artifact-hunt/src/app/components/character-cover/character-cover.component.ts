@@ -218,13 +218,9 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
     // The field guide box is transformed, which would trap a full-screen overlay inside it, so the cover moves to <body>.
     this.doc.body.appendChild(this.host.nativeElement);
     // Comic lettering (Bangers). Loaded the first time a cover opens; the build can't inline it from index.html offline.
-    if (!this.doc.getElementById('cc-bangers-font')) {
-      const link = this.doc.createElement('link');
-      link.id = 'cc-bangers-font';
-      link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Bangers&display=swap';
-      this.doc.head.appendChild(link);
-    }
+    // 12/10: now loaded when the site opens (warmFont); this just makes sure. Old inline version kept:
+    // if (!this.doc.getElementById('cc-bangers-font')) { const link = ...; link.href = 'https://fonts.googleapis.com/css2?family=Bangers&display=swap'; ... }
+    void CharacterCoverComponent.warmFont(this.doc);
     // 12/9: listen outside Angular, so gyro readings (60+ a second) don't redraw the whole app.
     // was: window.addEventListener('deviceorientation', this.onTilt);
     this.zone.runOutsideAngular(() => window.addEventListener('deviceorientation', this.onTilt));
@@ -239,13 +235,10 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
     const srcs = [this.character.coverBackground, this.character.coverFlag, this.character.coverArt, this.logoSrc].filter(
       (s): s is string => !!s,
     );
-    const decode = (src: string) =>
-      new Promise<void>((resolve) => {
-        const img = new Image();
-        img.src = src;
-        img.decode ? img.decode().then(() => resolve(), () => resolve()) : (img.onload = img.onerror = () => resolve());
-      });
-    await Promise.race([Promise.all(srcs.map(decode)), new Promise((r) => setTimeout(r, 1200))]);
+    // 12/10: reuse the pictures warmed up when the site opened (instant if they're done). was:
+    // const decode = (src: string) => new Promise<void>((resolve) => { const img = new Image(); img.src = src; img.decode ? ... });
+    const decode = (src: string) => CharacterCoverComponent.warmImage(src);
+    await Promise.race([Promise.all([...srcs.map(decode), CharacterCoverComponent.warmFont(this.doc)]), new Promise((r) => setTimeout(r, 1200))]);
     this.ready = true;
     // 12/9: hold the cover still until it has landed (coin flip 3s, the others about 1s), then start the tilt.
     this.landingTimer = setTimeout(() => {
@@ -257,8 +250,50 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
 
   /** 11/21: warm the browser cache with a character's cover pictures (called when the People list opens). */
   static preload(c: Character) {
+    // 12/10: now fully downloads AND decodes them ahead of time (see warmImage). was: if (src) new Image().src = src;
     for (const src of [c.coverBackground, c.coverFlag, c.coverArt, c.thumb]) { // 12/10: + thumb
-      if (src) new Image().src = src;
+      if (src) void CharacterCoverComponent.warmImage(src);
+    }
+  }
+
+  // ---- 12/10: get everything ready long before anyone taps a cover ----
+  /** Pictures already downloaded and decoded, kept here so the phone keeps them ready (keyed by path). */
+  private static warmed = new Map<string, Promise<void>>();
+  /** Downloads and decodes a picture once; later calls reuse the same work. */
+  static warmImage(src: string): Promise<void> {
+    let p = CharacterCoverComponent.warmed.get(src);
+    if (!p) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      p = (img.decode ? img.decode() : new Promise<void>((r) => (img.onload = () => r()))).catch(() => undefined).then(() => {
+        (CharacterCoverComponent as any)._keep ??= [];
+        (CharacterCoverComponent as any)._keep.push(img); // hold on to it so the decoded picture stays in memory
+      });
+      CharacterCoverComponent.warmed.set(src, p);
+    }
+    return p;
+  }
+  /** Adds the comic font (Bangers) and waits for it, so lettering doesn't pop in during the flip. */
+  static warmFont(doc: Document): Promise<unknown> {
+    if (!doc.getElementById('cc-bangers-font')) {
+      const link = doc.createElement('link');
+      link.id = 'cc-bangers-font';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Bangers&display=swap';
+      doc.head.appendChild(link);
+    }
+    return (doc as any).fonts?.load?.('34px Bangers').catch(() => undefined) ?? Promise.resolve();
+  }
+  /** Called when the site opens: the font, the logo and every character's cover pictures, one after another. */
+  static async warmUp(doc: Document, characters: Character[], logo: string | null) {
+    await CharacterCoverComponent.warmFont(doc);
+    if (logo) await CharacterCoverComponent.warmImage(logo);
+    for (const c of characters) {
+      // one character at a time, so the phone never decodes a pile of big pictures at once
+      for (const src of [c.thumb, c.coverBackground, c.coverFlag, c.coverArt]) {
+        if (src) await CharacterCoverComponent.warmImage(src);
+      }
     }
   }
 
