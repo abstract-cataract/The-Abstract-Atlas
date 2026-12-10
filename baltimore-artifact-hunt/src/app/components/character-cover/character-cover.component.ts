@@ -45,7 +45,7 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
   /** City name for the "Also in ..." heading, e.g. "Queen City". */
   @Input() cityLabel = '';
   /** Other people in the same place. */
-  @Input() neighbors: { character: Character; placeName: string }[] = [];
+  @Input() neighbors: { character: Character; placeName: string; citizen?: boolean }[] = []; // 12/9: + citizen
   /** People in the city's other places. */
   @Input() alsoInCity: { character: Character; placeName: string }[] = [];
   /** Link to the page where people buy a cover (Gumroad). The "Be in the Atlas" tile only shows once this is set. */
@@ -72,6 +72,18 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
     } catch {
       // they closed the share sheet, or the clipboard isn't allowed: nothing to do
     }
+  }
+
+  /** 12/9: keeps each tile's picture in place between redraws (no flicker). */
+  byCard(_: number, card: { character: Character }) {
+    return card.character.id;
+  }
+  /** 12/9: "Read the full story" was tapped. */
+  storyOpen = false;
+  /** 12/9: from a link, only the first paragraph until "Read the full story"; from the game, all of it. */
+  get shownParagraphs(): string[] {
+    const all = this.paragraphs;
+    return this.linkMode && !this.storyOpen ? all.slice(0, 1) : all;
   }
 
   /** Picture for a person's small round tile: their photo, else their cover art. */

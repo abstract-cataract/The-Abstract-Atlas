@@ -89,6 +89,12 @@ export interface Hotspot {
   badge: Badge;
   /** People of this place (lore). Optional: the guide shows "coming soon" when empty. */
   characters?: Character[];
+  /**
+   * 12/9: Citizens of this place: people who bought a cover (no long story). Shown under the story characters
+   * in the People list. Same fields as a character: { id, name, story: 'their quote', coverBackground, coverArt, photo? }.
+   * Their issue number continues after the story characters unless `issue` is set.
+   */
+  citizens?: Character[];
   /** Hotspot ids that must be completed before this one unlocks. Empty = unlocked from the start. */
   unlockRequires: string[];
   /** Position of the beacon within the parallax scene, as % of scene width/height. */

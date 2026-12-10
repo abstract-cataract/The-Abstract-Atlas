@@ -42,8 +42,29 @@ export class HotspotModalComponent {
   // 12/9: the open cover shows the same Neighbors / Also in ... sections as a character link, plus a Share button.
   readonly buyLink = BUY_COVER_URL;
   private coverDetails() {
-    const c = this.coverIndex !== null ? this.hotspot.characters?.[this.coverIndex] : undefined;
+    // 12/9: a story character's cover or a Citizen's. was: only this.hotspot.characters?.[this.coverIndex]
+    const c =
+      this.coverIndex !== null
+        ? this.hotspot.characters?.[this.coverIndex]
+        : this.citizenCoverIndex !== null
+          ? this.hotspot.citizens?.[this.citizenCoverIndex]
+          : undefined;
     return c ? this.characterLinks.describe(this.hotspot, c) : null;
+  }
+
+  /** 12/9: which Citizen's cover is open (index into hotspot.citizens), or null. */
+  citizenCoverIndex: number | null = null;
+  openCitizenCover(index: number) {
+    if (this.hotspot.citizens?.[index]?.comingSoon) return;
+    this.coverIndex = null;
+    this.citizenCoverIndex = index;
+  }
+  closeCitizenCover() {
+    this.citizenCoverIndex = null;
+  }
+  /** A Citizen's issue number: after the story characters (No. 2, No. 3...), unless they have their own. */
+  citizenIssue(index: number): number {
+    return this.hotspot.citizens?.[index]?.issue ?? (this.hotspot.characters?.length ?? 0) + index + 1;
   }
   get coverNeighbors(): CharacterLinkCard[] {
     const d = this.coverDetails();
@@ -53,6 +74,9 @@ export class HotspotModalComponent {
     const d = this.coverDetails();
     return d ? this.characterLinks.alsoInCity(d) : [];
   }
+  byPersonId(_: number, c: { id: string }) {
+    return c.id;
+  }
   coverShareLink(id: string): string {
     return CharacterLinkService.linkFor(id, false);
   }
@@ -61,10 +85,20 @@ export class HotspotModalComponent {
     const i = (this.hotspot.characters ?? []).findIndex((c) => c.id === id);
     if (i >= 0) {
       this.coverIndex = null;
+      this.citizenCoverIndex = null; // 12/9
       setTimeout(() => this.openCover(i)); // a fresh cover, so the coin flip plays again
       return;
     }
+    // 12/9: a Citizen of this place
+    const ci = (this.hotspot.citizens ?? []).findIndex((c) => c.id === id);
+    if (ci >= 0) {
+      this.coverIndex = null;
+      this.citizenCoverIndex = null;
+      setTimeout(() => this.openCitizenCover(ci));
+      return;
+    }
     this.coverIndex = null;
+    this.citizenCoverIndex = null; // 12/9
     this.characterLinks.openById(id);
   }
   // was: constructor(public progress: ProgressService, public api: GameApiService, private gameData: GameDataService) {}
@@ -77,6 +111,7 @@ export class HotspotModalComponent {
 
   openCover(index: number) {
     if (this.hotspot.characters?.[index]?.comingSoon) return; // their cover isn't ready yet
+    this.citizenCoverIndex = null; // 12/9
     this.coverIndex = index;
   }
   closeCover() {
@@ -101,6 +136,7 @@ export class HotspotModalComponent {
     // Reset every time a house is opened: to the view that house is for (the guide by default).
     if (this.active) this.view = this.startView;
     if (!this.active) this.coverIndex = null;
+    if (!this.active) this.citizenCoverIndex = null; // 12/9
     // 11/21: start downloading the character covers now, so they're ready by the time someone taps a person.
     if (this.active) this.hotspot?.characters?.filter((c) => !c.comingSoon).forEach((c) => CharacterCoverComponent.preload(c));
   }

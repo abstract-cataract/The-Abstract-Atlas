@@ -292,3 +292,43 @@
   color: #4a3320;
   font-size: 14px;
 }
+
+/* ---- 12/9: Citizens shelf in the People list ---- */
+.citizens-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 22px 0 4px;
+  padding-top: 14px;
+  border-top: 2px dashed #7a5a34;
+}
+.citizens-head h3 { margin: 0; font-size: 18px; }
+.citizens-head span { font-size: 13px; opacity: 0.8; }
+.citizen-photo { object-position: 50% 12%; }
+.citizen-tag {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #b3261e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.become-character {
+  display: block;
+  margin-top: 14px;
+  padding: 13px;
+  border: 2px dashed #7a5a34;
+  border-radius: 14px;
+  text-align: center;
+  font-weight: bold;
+  color: #4a3320;
+  text-decoration: none;
+}
+.become-character:hover { background: rgba(255, 255, 255, 0.6); }
+.become-soon { opacity: 0.65; }

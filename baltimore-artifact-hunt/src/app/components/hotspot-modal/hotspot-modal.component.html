@@ -77,13 +77,32 @@
       <h2>People of {{ hotspot.name }}</h2>
       <p class="no-characters" *ngIf="!hotspot.characters?.length">The people of {{ hotspot.name }} are coming soon.</p>
       <article class="character" *ngFor="let c of hotspot.characters; let i = index" [class.character-soon]="c.comingSoon" [attr.tabindex]="c.comingSoon ? null : 0" [attr.role]="c.comingSoon ? null : 'button'" [attr.aria-label]="c.comingSoon ? c.name + ', coming soon' : 'Open ' + c.name" (click)="openCover(i)" (keydown.enter)="openCover(i)">
-        <img *ngIf="c.photo; else noPhoto" class="character-photo" [src]="c.photo" [alt]="'Photo of ' + c.name" loading="lazy" />
+        <!-- 12/9: no photo yet? use their cover art. was: <img *ngIf="c.photo; else noPhoto" class="character-photo" [src]="c.photo" ...> -->
+        <img *ngIf="c.photo ?? c.coverArt as src; else noPhoto" class="character-photo citizen-photo" [src]="src" [alt]="'Picture of ' + c.name" loading="lazy" />
         <ng-template #noPhoto><div class="character-photo character-photo-empty" aria-hidden="true">👤</div></ng-template>
         <div class="character-text">
           <h3>{{ c.name }} <span class="soon-tag" *ngIf="c.comingSoon && c.name !== 'Coming soon'">Coming soon</span></h3>
           <p>&ldquo;{{ c.story }}&rdquo;</p><!-- 11/19: title line in quotes; was: <p>{{ c.story }}</p> -->
         </div>
       </article>
+
+      <!-- 12/9: Citizens of this place (people who bought a cover), then a way to become one -->
+      <div class="citizens-head">
+        <h3>Citizens of {{ hotspot.name }}</h3>
+        <span>{{ hotspot.citizens?.length ?? 0 }} {{ (hotspot.citizens?.length ?? 0) === 1 ? 'Citizen' : 'Citizens' }}</span>
+      </div>
+      <p class="no-characters" *ngIf="!hotspot.citizens?.length">No Citizens here yet. Be the first!</p>
+      <article class="character citizen" *ngFor="let c of hotspot.citizens; let i = index; trackBy: byPersonId" tabindex="0" role="button" [attr.aria-label]="'Open ' + c.name" (click)="openCitizenCover(i)" (keydown.enter)="openCitizenCover(i)">
+        <img *ngIf="c.photo ?? c.coverArt as src; else noCitizenPhoto" class="character-photo citizen-photo" [src]="src" [alt]="'Picture of ' + c.name" loading="lazy" />
+        <ng-template #noCitizenPhoto><div class="character-photo character-photo-empty" aria-hidden="true">👤</div></ng-template>
+        <div class="character-text">
+          <h3>{{ c.name }}</h3>
+          <p>&ldquo;{{ c.story }}&rdquo;</p>
+          <span class="citizen-tag">{{ hotspot.name }} No. {{ citizenIssue(i) }}</span>
+        </div>
+      </article>
+      <a class="become-character" *ngIf="buyLink" [href]="buyLink" target="_blank" rel="noopener">Want to be in the Atlas? Become a character &rarr;</a>
+      <span class="become-character become-soon" *ngIf="!buyLink">Become a character: coming soon</span>
     </div>
 
     <!-- Character comic cover (opens over everything; see components/character-cover) -->
@@ -103,6 +122,22 @@
       (closed)="closeCover()"
     ></app-character-cover>
     <!-- 12/9: + cityLabel, neighbors, alsoInCity, buyLink, shareLink, (pick): the same sections as a character link -->
+
+    <!-- 12/9: a Citizen's cover -->
+    <app-character-cover
+      *ngIf="citizenCoverIndex !== null && hotspot.citizens?.[citizenCoverIndex] as c"
+      [character]="c"
+      [locationName]="coverLocationName"
+      [cityName]="c.issueLabel ?? coverLocationName"
+      [issue]="citizenIssue(citizenCoverIndex)"
+      [cityLabel]="coverCityName"
+      [neighbors]="coverNeighbors"
+      [alsoInCity]="coverAlsoInCity"
+      [buyLink]="buyLink"
+      [shareLink]="coverShareLink(c.id)"
+      (pick)="pickPerson($event)"
+      (closed)="closeCitizenCover()"
+    ></app-character-cover>
 
     <!-- Challenge view -->
     <div id="challenge-view" *ngIf="view === 'challenge'">

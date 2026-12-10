@@ -23,6 +23,8 @@ export interface LinkedCharacter {
 export interface CharacterLinkCard {
   character: Character;
   placeName: string;
+  /** 12/9: a Citizen (bought a cover) rather than one of the story characters. */
+  citizen?: boolean;
 }
 
 /**
@@ -62,12 +64,18 @@ export class CharacterLinkService {
     return this.gameData
       .getLocations()
       .flatMap((l) => this.gameData.getHotspotsForLocation(l.id))
-      .filter((h) => h.characters?.length);
+      .filter((h) => h.characters?.length || h.citizens?.length); // 12/9: + citizens; was: .filter((h) => h.characters?.length);
+  }
+
+  /** 12/9: everyone in a place: story characters first, then Citizens. */
+  private people(h: Hotspot): Character[] {
+    return [...(h.characters ?? []), ...(h.citizens ?? [])];
   }
 
   /** 12/9: the same details for a character opened in the game (from a People list), so its cover can show the same sections. */
   describe(hotspot: Hotspot, character: Character): LinkedCharacter {
-    const index = (hotspot.characters ?? []).findIndex((c) => c.id === character.id);
+    const index = this.people(hotspot).findIndex((c) => c.id === character.id); // 12/9: citizens count after the characters
+    // was: const index = (hotspot.characters ?? []).findIndex((c) => c.id === character.id);
     const location = this.gameData.getLocation(hotspot.locationId);
     const cityId = location?.cityId ?? '';
     const cityName = this.gameData.getCity(cityId)?.name ?? '';
@@ -85,9 +93,11 @@ export class CharacterLinkService {
 
   openById(id: string, scanned = false) {
     for (const hotspot of this.hotspotsWithPeople()) {
-      const index = hotspot.characters!.findIndex((c) => c.id === id);
+      // 12/9: Citizens too. was: const index = hotspot.characters!.findIndex((c) => c.id === id); ... hotspot.characters![index]
+      const everyone = this.people(hotspot);
+      const index = everyone.findIndex((c) => c.id === id);
       if (index < 0) continue;
-      const character = hotspot.characters![index];
+      const character = everyone[index];
       if (character.comingSoon) return; // their cover isn't ready yet
       const location = this.gameData.getLocation(hotspot.locationId);
       const cityId = location?.cityId ?? '';
@@ -108,20 +118,35 @@ export class CharacterLinkService {
 
   /** Other people in the same place (not the one showing, not "coming soon"). */
   neighbors(o: LinkedCharacter): CharacterLinkCard[] {
-    return (o.hotspot.characters ?? [])
+    // 12/9: + Citizens, with cached results so the pictures don't reload (flicker) on every redraw
+    const key = o.hotspot.id + '|' + o.character.id;
+    const hit = this.neighborCache.get(key);
+    if (hit) return hit;
+    const citizens = new Set((o.hotspot.citizens ?? []).map((c) => c.id));
+    const list = this.people(o.hotspot)
       .filter((c) => c.id !== o.character.id && !c.comingSoon)
-      .map((c) => ({ character: c, placeName: o.placeName }));
+      .map((c) => ({ character: c, placeName: o.placeName, citizen: citizens.has(c.id) }));
+    this.neighborCache.set(key, list);
+    return list;
+    // was: return (o.hotspot.characters ?? []).filter((c) => c.id !== o.character.id && !c.comingSoon).map((c) => ({ character: c, placeName: o.placeName }));
   }
+  private neighborCache = new Map<string, CharacterLinkCard[]>();
+  private alsoCache = new Map<string, CharacterLinkCard[]>();
 
   /** People in the city's other places. */
   alsoInCity(o: LinkedCharacter): CharacterLinkCard[] {
-    return this.hotspotsWithPeople()
+    // 12/9: cached (see neighbors). Story characters only, so it stays short.
+    const hit = this.alsoCache.get(o.hotspot.id);
+    if (hit) return hit;
+    const list = this.hotspotsWithPeople()
       .filter((h) => h.id !== o.hotspot.id && this.gameData.getLocation(h.locationId)?.cityId === o.cityId)
       .flatMap((h) =>
-        h.characters!
+        (h.characters ?? [])
           .filter((c) => !c.comingSoon)
           .map((c) => ({ character: c, placeName: this.gameData.getLocation(h.locationId)?.name ?? h.name })),
       );
+    this.alsoCache.set(o.hotspot.id, list);
+    return list;
   }
 
   close() {
