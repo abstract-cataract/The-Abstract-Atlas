@@ -658,3 +658,19 @@
   .landed .cc-shine { display: block; }
   .play.coin.landed .cc-shine { animation-delay: 0s; } /* beats the coin's own delay rule */
 }
+
+/* 12/10: spin standing straight up, then lean into the usual -2deg tilt right at the end.
+   The spin takes the first 88% of the time (about 2.6s), the lean the last 12% (about 0.35s).
+   was: animation-name: cc-coin-spin (leaned the whole time; kept above) */
+.play.coin .cc-cover { animation-name: cc-coin-spin-lean; }
+@keyframes cc-coin-spin-lean {
+  0% {
+    transform: rotateY(1080deg) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  88% {
+    transform: rotateY(0deg) rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  100% { transform: rotateY(0deg) rotate(-2deg); }
+}
