@@ -62,7 +62,9 @@
       <!-- was: <ng-container *ngIf="linkMode"> around everything below; now only Explore / Play need a link -->
       <!-- 12/10: *ngIf="extrasReady": shows these once the cover has landed (smoother flip on phones). was: <ng-container> -->
       <ng-container *ngIf="extrasReady">
-        <section class="cc-more" *ngIf="neighbors.length || buyLink">
+        <!-- 12/10: Neighbors section turned off (only "Also in <city>" shows). To bring it back, set showNeighbors = true in the .ts.
+             was: <section class="cc-more" *ngIf="neighbors.length || buyLink"> -->
+        <section class="cc-more" *ngIf="showNeighbors && (neighbors.length || buyLink)">
           <h3 class="cc-more-title">Neighbors in {{ locationName }}</h3>
           <div class="cc-grid">
             <button type="button" class="cc-tile" *ngFor="let n of neighbors; trackBy: byCard" (click)="pick.emit(n.character.id)">

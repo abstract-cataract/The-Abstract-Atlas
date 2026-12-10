@@ -52,6 +52,8 @@ export class CharacterCoverComponent implements OnInit, OnDestroy {
   @Input() alsoInCity: { character: Character; placeName: string }[] = [];
   /** Link to the page where people buy a cover (Gumroad). The "Be in the Atlas" tile only shows once this is set. */
   @Input() buyLink: string | null = null;
+  /** 12/10: the "Neighbors in <place>" section under the story. Off for now: only "Also in <city>" shows. */
+  @Input() showNeighbors = false;
   /** A neighbor or someone else in the city was tapped: their id. */
   @Output() pick = new EventEmitter<string>();
   @Output() explore = new EventEmitter<void>();
