@@ -58,9 +58,12 @@ export class HotspotModalComponent {
     if (this.hotspot.citizens?.[index]?.comingSoon) return;
     this.coverIndex = null;
     this.citizenCoverIndex = index;
+    const c = this.hotspot.citizens?.[index];
+    if (c) this.characterLinks.showInAddressBar(c.id); // 12/11: their own link in the address bar
   }
   closeCitizenCover() {
     this.citizenCoverIndex = null;
+    this.characterLinks.clearAddressBar(); // 12/11
   }
   /** A Citizen's issue number: after the story characters (No. 2, No. 3...), unless they have their own. */
   citizenIssue(index: number): number {
@@ -113,9 +116,12 @@ export class HotspotModalComponent {
     if (this.hotspot.characters?.[index]?.comingSoon) return; // their cover isn't ready yet
     this.citizenCoverIndex = null; // 12/9
     this.coverIndex = index;
+    const c = this.hotspot.characters?.[index];
+    if (c) this.characterLinks.showInAddressBar(c.id); // 12/11: their own link in the address bar
   }
   closeCover() {
     this.coverIndex = null;
+    this.characterLinks.clearAddressBar(); // 12/11
   }
   /** Location name for the cover sticker, e.g. "Uptown". */
   get coverLocationName(): string {
@@ -135,6 +141,8 @@ export class HotspotModalComponent {
   ngOnChanges() {
     // Reset every time a house is opened: to the view that house is for (the guide by default).
     if (this.active) this.view = this.startView;
+    // 12/11: closing the place with a cover still open puts the address back too
+    if (!this.active && (this.coverIndex !== null || this.citizenCoverIndex !== null)) this.characterLinks.clearAddressBar();
     if (!this.active) this.coverIndex = null;
     if (!this.active) this.citizenCoverIndex = null; // 12/9
     // 11/21: start downloading the character covers now, so they're ready by the time someone taps a person.

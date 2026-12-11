@@ -47,15 +47,13 @@ export class CharacterLinkService {
     const id = params.get('person');
     if (!id || !/^[\w-]{1,64}$/.test(id)) return;
     const scanned = params.get('from') === 'qr';
-    // Tidy the address bar so a refresh doesn't keep re-opening the cover.
+    // 12/11: keep ?person= in the address bar while the cover is open (so it can be copied and shared);
+    // only &from=qr is taken off, so a shared copy doesn't show "You scanned a cover". Closing the cover tidies it.
+    // was: params.delete('person'); params.delete('from'); then replaceState(... pathname + rest ...) right away
     params.delete('person');
     params.delete('from');
     const rest = params.toString();
-    try {
-      window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
-    } catch {
-      // ignore
-    }
+    this.urlBeforeCover = window.location.pathname + (rest ? '?' + rest : '') + window.location.hash;
     this.openById(id, scanned);
   }
 
@@ -112,8 +110,34 @@ export class CharacterLinkService {
         issue: character.issue ?? index + 1,
         scanned,
       });
+      this.showInAddressBar(character.id); // 12/11
       return;
     }
+  }
+
+  /**
+   * 12/11: while a cover is open, the address bar shows that person's own link (…/?person=jules-redrun),
+   * so it can be copied and shared, and opening it goes straight to their spinning cover.
+   * The page doesn't move: only the address changes. clearAddressBar() puts the old address back.
+   */
+  private urlBeforeCover: string | null = null;
+  showInAddressBar(id: string) {
+    if (typeof window === 'undefined') return;
+    try {
+      if (this.urlBeforeCover === null) this.urlBeforeCover = window.location.pathname + window.location.search + window.location.hash;
+      window.history.replaceState(window.history.state, '', CharacterLinkService.linkFor(id, false));
+    } catch {
+      // ignore
+    }
+  }
+  clearAddressBar() {
+    if (typeof window === 'undefined' || this.urlBeforeCover === null) return;
+    try {
+      window.history.replaceState(window.history.state, '', this.urlBeforeCover);
+    } catch {
+      // ignore
+    }
+    this.urlBeforeCover = null;
   }
 
   /** Other people in the same place (not the one showing, not "coming soon"). */
@@ -151,6 +175,7 @@ export class CharacterLinkService {
 
   close() {
     this.open.set(null);
+    this.clearAddressBar(); // 12/11
   }
 
   /** "Explore <place>": go to the city map and open that place's field guide. */
@@ -159,7 +184,16 @@ export class CharacterLinkService {
     if (!o) return;
     this.exploreHotspotId = o.hotspot.id;
     this.close();
-    void this.router.navigate(['/city', o.cityId]);
+    // 12/11: already in a city? Then the city page is reloaded, so it opens that place's full field guide
+    // (blurb, Story, People). Before, Angular kept the page as it was (same address, or the other city's page),
+    // so you ended up back on the People list you came from.
+    // was: void this.router.navigate(['/city', o.cityId]);
+    const target = ['/city', o.cityId];
+    if (this.router.url.startsWith('/city/')) {
+      void this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => this.router.navigate(target));
+    } else {
+      void this.router.navigate(target);
+    }
   }
 
   /** "Play the Abstract Atlas": the home map (both cities and the achievements). */
